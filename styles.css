@@ -1,0 +1,120 @@
+:root {
+  --navy: #12305a;
+  --navy-2: #1d4b85;
+  --azul: #0277bd;
+  --azul-claro: #e1f5fe;
+  --texto: #1f2933;
+  --gris: #5f6b7a;
+  --borde: #dfe5ec;
+  --fondo: #f4f7fb;
+  --barra-alto: 58px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI", Roboto, Lato, Arial, sans-serif;
+  color: var(--texto); background: var(--fondo);
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+}
+[hidden] { display: none !important; }
+
+/* ---------- Barra superior ---------- */
+.barra {
+  flex: 0 0 auto; min-height: var(--barra-alto);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 16px; padding-top: env(safe-area-inset-top);
+  background: var(--navy); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); z-index: 5;
+}
+.marca { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; flex: 0 0 auto; }
+.marca img { height: 26px; width: auto; display: block; }
+.marca .sep { width: 1px; height: 24px; background: rgba(255,255,255,.35); }
+.marca .nombre { font-weight: 800; letter-spacing: 2px; font-size: 16px; }
+.menu { display: flex; gap: 2px; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; align-self: stretch; }
+.menu::-webkit-scrollbar { display: none; }
+.menu a {
+  display: flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 0 12px; color: rgba(255,255,255,.82); text-decoration: none; font-size: 14px; font-weight: 600;
+  border-bottom: 3px solid transparent; border-top: 3px solid transparent;
+}
+.menu a:hover { color: #fff; background: rgba(255,255,255,.06); }
+.menu a.activa { color: #fff; border-bottom-color: #4fc3f7; }
+.menu a .ico { font-size: 16px; }
+.usuario {
+  flex: 0 0 auto; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); color: #fff;
+  border-radius: 18px; padding: 6px 12px; font: 600 13px inherit; font-family: inherit; cursor: pointer; max-width: 200px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.usuario:hover { background: rgba(255,255,255,.16); }
+
+/* ---------- Contenido ---------- */
+main { flex: 1 1 auto; position: relative; min-height: 0; }
+.vista { position: absolute; inset: 0; }
+.vista.inicio { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.vista.app { background: #fff; }
+.vista.app iframe { width: 100%; height: 100%; border: 0; display: block; }
+.cargando {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: var(--gris); font-size: 14px; background: #fff; pointer-events: none; transition: opacity .3s;
+}
+.cargando.listo { opacity: 0; }
+.spin { width: 18px; height: 18px; border: 3px solid var(--borde); border-top-color: var(--azul); border-radius: 50%; animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+
+/* ---------- Inicio ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #2a5c9a 100%);
+  color: #fff; padding: 56px 20px 60px; text-align: center; position: relative; overflow: hidden;
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 0 55%, rgba(255,255,255,.06) 55% 70%, transparent 70%);
+}
+.hero-in { position: relative; z-index: 1; }
+.hero h1 { margin: 0; font-size: clamp(44px, 9vw, 84px); letter-spacing: 4px; font-weight: 800; }
+.hero p { margin: 8px 0 0; font-size: clamp(16px, 2.4vw, 21px); opacity: .9; }
+.bienvenida { background: var(--azul); color: #fff; padding: 26px 20px; }
+.bienvenida h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
+.bienvenida p { margin: 0; line-height: 1.6; font-size: 15px; max-width: 900px; }
+.ancho { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; padding: 28px 0 10px; }
+.tarjeta {
+  background: #fff; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; cursor: pointer;
+  display: flex; flex-direction: column; text-decoration: none; color: inherit;
+  box-shadow: 0 1px 3px rgba(16,40,80,.06); transition: transform .15s, box-shadow .15s;
+}
+.tarjeta:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(16,40,80,.14); }
+.tarjeta .foto {
+  height: 150px; background: linear-gradient(135deg, var(--navy-2), var(--azul));
+  display: flex; align-items: center; justify-content: center; font-size: 56px; position: relative;
+}
+.tarjeta .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta .cuerpo { padding: 14px 16px 16px; }
+.tarjeta h3 { margin: 0 0 6px; font-size: 17px; color: var(--navy); display: flex; gap: 6px; align-items: center; }
+.tarjeta p { margin: 0; font-size: 14px; color: var(--gris); line-height: 1.5; }
+.tarjeta .acceso { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--azul); }
+.tarjeta.bloqueada .acceso { color: #8a6d00; }
+.cert { text-align: center; color: var(--gris); padding: 18px 0 24px; font-size: 14px; }
+.cert b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 2px; }
+.pie { text-align: center; font-size: 12px; color: var(--gris); padding: 16px 20px 28px; border-top: 1px solid var(--borde); }
+
+/* ---------- Teléfono ---------- */
+@media (max-width: 760px) {
+  :root { --barra-alto: 50px; }
+  .barra { flex-wrap: wrap; gap: 0 10px; padding: 0 10px; padding-top: env(safe-area-inset-top); }
+  .marca { height: var(--barra-alto); }
+  .marca img { height: 22px; }
+  .marca .nombre { font-size: 14px; }
+  .usuario { margin-left: auto; font-size: 12px; padding: 5px 10px; max-width: 150px; }
+  .menu { order: 3; flex-basis: 100%; height: 42px; margin: 0 -10px; padding: 0 4px; border-top: 1px solid rgba(255,255,255,.12); }
+  .menu a { padding: 0 10px; font-size: 13px; }
+  .hero { padding: 36px 16px 40px; }
+  .bienvenida { padding: 20px 16px; }
+  .bienvenida h2 { font-size: 20px; }
+  .ancho { padding: 0 14px; }
+  .tarjetas { grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 18px; }
+  .tarjeta .foto { height: 96px; font-size: 40px; }
+  .tarjeta .cuerpo { padding: 10px 12px 12px; }
+  .tarjeta h3 { font-size: 14px; }
+  .tarjeta p { font-size: 12px; }
+}
+@media (max-width: 380px) { .tarjetas { grid-template-columns: 1fr; } }

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>REDMET · Orotex</title>
+  <meta name="description" content="REDMET — Producción y Mantenimiento · Orotex">
+  <meta name="theme-color" content="#12305a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="REDMET">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="#inicio" aria-label="REDMET - Inicio">
+      <img src="img/logo-orotex-blanco.png" alt="Orotex" width="157" height="36">
+      <span class="sep"></span>
+      <span class="nombre">REDMET</span>
+    </a>
+    <nav id="menu" class="menu" aria-label="Secciones"></nav>
+    <button id="btnUsuario" class="usuario" type="button" hidden></button>
+  </header>
+
+  <main id="contenido">
+    <!-- Página de inicio -->
+    <section id="v-inicio" class="vista inicio">
+      <div class="hero">
+        <div class="hero-in">
+          <h1>REDMET</h1>
+          <p id="subtitulo">Producción y Mantenimiento</p>
+        </div>
+      </div>
+      <div class="bienvenida">
+        <div class="ancho">
+          <h2 id="saludo">Bienvenido a REDMET</h2>
+          <p id="textoBienvenida">Desde esta página usted puede crear y consultar solicitudes de mantenimiento, dar seguimiento a los trabajos y acceder a las fichas de proceso. Toque una tarjeta o use la barra superior para navegar.</p>
+        </div>
+      </div>
+      <div class="ancho">
+        <div id="tarjetas" class="tarjetas"></div>
+        <div class="cert"><b>Certificaciones</b><span id="certificaciones"></span></div>
+      </div>
+      <footer class="pie" id="pie"></footer>
+    </section>
+
+    <!-- Ingresar (sesión única) -->
+    <section id="v-ingresar" class="vista app" hidden>
+      <div class="cargando" id="carga-ingresar"><span class="spin"></span>Cargando…</div>
+    </section>
+    <!-- Las vistas de cada aplicación se crean al abrirlas por primera vez -->
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

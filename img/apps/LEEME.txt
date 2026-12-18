@@ -1,0 +1,4 @@
+Fotos opcionales de las tarjetas de la página de inicio.
+Copie aquí las fotos con estos nombres (JPG, cuadradas, ~800 x 800 px):
+  solicitudes.jpg  fichas.jpg  gestion.jpg  inventarios.jpg  laboratorio.jpg  planilla.jpg
+Si una foto no está, la tarjeta muestra el ícono de la sección.
