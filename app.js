@@ -8,6 +8,11 @@
   const C = window.REDMET_CONFIG;
   const $ = id => document.getElementById(id);
   const CLAVE_CACHE = 'redmet_portal_menu';   // solo nombre y secciones, para dibujar el menú al abrir
+  const CLAVE_IDIOMA = 'redmet_portal_idioma'; // 'es' | 'en' (elección del botón 🌐)
+  let idioma = (function () { try { return localStorage.getItem(CLAVE_IDIOMA) || 'es'; } catch (e) { return 'es'; } })();
+  const ingles = () => idioma === 'en';
+  const T = (es, en) => ingles() ? en : es;
+  const campo = (obj, k) => (ingles() && obj[k + '_en']) || obj[k];
 
   let sesion = leerCache();       // { nombre, apps: [...] } o null
   let sesionConfirmada = false;   // true cuando la pestaña Ingresar ya respondió
@@ -28,11 +33,18 @@
     try { host = new URL(e.origin).hostname; } catch (x) { return; }
     if (!/\.googleusercontent\.com$/.test(host)) return;
     const d = e.data || {};
+    if (d.redmet === 'idioma-pedir') {   // una sección recién abierta pregunta el idioma
+      try { e.source.postMessage(mensajeIdioma(), '*'); } catch (x) {}
+      return;
+    }
     if (d.redmet !== 'portal-sesion') return;
     const nueva = d.nombre ? { nombre: String(d.nombre), apps: Array.isArray(d.apps) ? d.apps.map(String) : [] } : null;
     const cambio = JSON.stringify(nueva) !== JSON.stringify(sesion);
     sesion = nueva;
     sesionConfirmada = true;
+    // Usuario configurado en inglés (columna IDIOMA = EN) y sin elección manual: inglés automático
+    let elegido = null; try { elegido = localStorage.getItem(CLAVE_IDIOMA); } catch (x) {}
+    if (!elegido && d.idioma === 'en' && !ingles()) cambiarIdioma('en', false);
     guardarCache(sesion);
     if (cambio) {
       // Cambió la persona (ingreso o salida): se recargan las apps para que tomen la nueva sesión
@@ -58,15 +70,22 @@
       a.children[0].textContent = icono; a.children[1].textContent = texto;
       menu.appendChild(a);
     };
-    enlace('inicio', '🏠', 'Inicio');
-    C.apps.filter(tieneAcceso).forEach(a => enlace(a.id, a.icono, a.corto));
-    if (!sesion) enlace('ingresar', '🔐', 'Ingresar');
+    enlace('inicio', '🏠', T('Inicio', 'Home'));
+    C.apps.filter(tieneAcceso).forEach(a => enlace(a.id, a.icono, campo(a, 'corto')));
+    if (!sesion) enlace('ingresar', '🔐', T('Ingresar', 'Sign in'));
 
     const btn = $('btnUsuario');
     btn.hidden = !sesion;
-    if (sesion) { btn.textContent = '👤 ' + sesion.nombre.split(' ')[0]; btn.title = sesion.nombre + ' — ver sesión / salir'; }
+    if (sesion) { btn.textContent = '👤 ' + sesion.nombre.split(' ')[0]; btn.title = sesion.nombre + T(' — ver sesión / salir', ' — session / sign out'); }
 
-    $('saludo').textContent = sesion ? 'Hola, ' + sesion.nombre : 'Bienvenido a REDMET';
+    $('saludo').textContent = sesion ? T('Hola, ', 'Hello, ') + sesion.nombre : T('Bienvenido a REDMET', 'Welcome to REDMET');
+    $('textoBienvenida').textContent = T('Desde esta página usted puede crear y consultar solicitudes de mantenimiento, dar seguimiento a los trabajos y acceder a las fichas de proceso. Toque una tarjeta o use la barra superior para navegar.',
+      'From this page you can create and track maintenance requests, follow up on work orders and access the process sheets. Tap a card or use the top bar to navigate.');
+    $('subtitulo').textContent = campo(C, 'subtitulo');
+    $('pie').textContent = campo(C, 'pie');
+    $('tituloCert').textContent = T('Certificaciones', 'Certifications');
+    $('btnIdioma').textContent = ingles() ? '🌐 Español' : '🌐 English';
+    document.documentElement.lang = idioma;
     const cont = $('tarjetas');
     cont.innerHTML = '';
     C.apps.forEach(function (app) {
@@ -84,9 +103,9 @@
         img.src = app.foto;
         t.querySelector('.foto').appendChild(img);
       }
-      t.querySelector('h3').textContent = (acceso ? '' : '🔒 ') + app.nombre;
-      t.querySelector('p').textContent = app.descripcion;
-      t.querySelector('.acceso').textContent = acceso ? 'Abrir →' : 'Requiere ingresar con su usuario';
+      t.querySelector('h3').textContent = (acceso ? '' : '🔒 ') + campo(app, 'nombre');
+      t.querySelector('p').textContent = campo(app, 'descripcion');
+      t.querySelector('.acceso').textContent = acceso ? T('Abrir →', 'Open →') : T('Requiere ingresar con su usuario', 'Sign-in required');
       cont.appendChild(t);
     });
     marcarActiva();
@@ -111,7 +130,10 @@
     f.src = url;
     f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation');
     f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
-    f.addEventListener('load', () => { const c = sec.querySelector('.cargando'); if (c) c.classList.add('listo'); });
+    f.addEventListener('load', () => {
+      const c = sec.querySelector('.cargando'); if (c) c.classList.add('listo');
+      [0, 1500, 4000, 8000].forEach(ms => setTimeout(() => enviarIdioma(f.contentWindow), ms));
+    });
     sec.insertBefore(f, sec.firstChild);
     vistas[id] = { seccion: sec, iframe: f };
     return vistas[id];
@@ -130,11 +152,29 @@
     }
     if (id !== 'inicio' && !vistas[id] && app) crearVista(id, app.url, app.nombre);
     document.querySelectorAll('.vista').forEach(v => { v.hidden = v.id !== 'v-' + id; });
-    document.title = (app ? app.nombre + ' · ' : id === 'ingresar' ? 'Ingresar · ' : '') + 'REDMET · Orotex';
+    document.title = (app ? campo(app, 'nombre') + ' · ' : id === 'ingresar' ? T('Ingresar · ', 'Sign in · ') : '') + 'REDMET · Orotex';
     marcarActiva();
     const act = $('menu').querySelector('a.activa');
     if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
+
+  // ---------------------------------------------------------------- idioma (un solo botón para todo)
+  // Cada sección de Google escucha este mensaje: traduce su contenido y oculta su propio botón.
+  function mensajeIdioma() { return { redmet: 'idioma', idioma: idioma, ocultarBoton: true }; }
+  function enviarIdioma(win, nivel) {
+    if (!win || (nivel || 0) > 4) return;
+    try { win.postMessage(mensajeIdioma(), '*'); } catch (e) {}
+    let n = 0; try { n = win.frames.length; } catch (e) {}
+    for (let i = 0; i < n; i++) { try { enviarIdioma(win.frames[i], (nivel || 0) + 1); } catch (e) {} }
+  }
+  function cambiarIdioma(nuevo, guardar) {
+    idioma = nuevo === 'en' ? 'en' : 'es';
+    if (guardar !== false) { try { localStorage.setItem(CLAVE_IDIOMA, idioma); } catch (e) {} }
+    dibujar();
+    mostrar(vistaActual());
+    Object.keys(vistas).forEach(id => enviarIdioma(vistas[id].iframe.contentWindow));
+  }
+  $('btnIdioma').addEventListener('click', () => cambiarIdioma(ingles() ? 'es' : 'en'));
 
   // ---------------------------------------------------------------- inicio
   $('subtitulo').textContent = C.subtitulo;

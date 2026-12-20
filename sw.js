@@ -1,7 +1,7 @@
 /* REDMET — service worker mínimo: permite instalar el portal como app.
  * Solo guarda los archivos propios del portal (no las apps de Google ni datos).
  * Estrategia "red primero": siempre se usa la versión más reciente si hay internet. */
-const CACHE = 'redmet-v1';
+const CACHE = 'redmet-v2';
 const ARCHIVOS = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'manifest.webmanifest',
   'img/logo-orotex-blanco.png', 'img/icon-192.png', 'img/icon-512.png'];
 
