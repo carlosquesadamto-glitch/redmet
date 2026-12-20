@@ -121,3 +121,23 @@ main { flex: 1 1 auto; position: relative; min-height: 0; }
   .tarjeta p { font-size: 12px; }
 }
 @media (max-width: 380px) { .tarjetas { grid-template-columns: 1fr; } }
+
+/* ---------- Campana de avisos ---------- */
+.campana { position: relative; flex: 0 0 auto; background: none; border: 0; color: #fff; font-size: 20px; cursor: pointer; padding: 4px 6px; line-height: 1; }
+.av-num { position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e53935; color: #fff;
+  font: 700 11px/18px "Segoe UI", Roboto, Arial, sans-serif; text-align: center; }
+.panel-avisos { position: fixed; top: calc(var(--barra-alto) + env(safe-area-inset-top) + 6px); right: 12px; width: min(380px, calc(100vw - 24px)); max-height: 70vh;
+  overflow-y: auto; background: #fff; border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 12px 32px rgba(16,40,80,.22); z-index: 20; }
+.pa-cab { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--borde); color: var(--navy); }
+.pa-link { background: none; border: 0; color: var(--azul); font: 600 12px inherit; font-family: inherit; cursor: pointer; }
+.pa-item { padding: 10px 14px; border-bottom: 1px solid #eef1f4; cursor: pointer; font-size: 13px; color: #445; white-space: pre-line; }
+.pa-item:hover { background: var(--fondo); }
+.pa-item.nuevo { color: #102a43; font-weight: 600; background: #f5fbff; }
+.pa-item .f { font-size: 11px; color: #8a97a6; font-weight: 400; margin-bottom: 2px; }
+.pa-vacio { padding: 24px 14px; text-align: center; color: var(--gris); font-size: 13px; }
+@media (max-width: 760px) { .campana { margin-left: auto; } .idioma { margin-left: 0; } .panel-avisos { top: calc(var(--barra-alto) + 48px + env(safe-area-inset-top)); } }
+@media (max-width: 760px) {
+  #btnUsuario { font-size: 0; padding: 4px 9px; }
+  #btnUsuario::before { content: "👤"; font-size: 15px; }
+  .idioma { font-size: 11px; padding: 5px 8px; }
+}

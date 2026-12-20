@@ -37,6 +37,7 @@
       try { e.source.postMessage(mensajeIdioma(), '*'); } catch (x) {}
       return;
     }
+    if (d.redmet === 'avisos') { pintarAvisos(d); return; }
     if (d.redmet !== 'portal-sesion') return;
     const nueva = d.nombre ? { nombre: String(d.nombre), apps: Array.isArray(d.apps) ? d.apps.map(String) : [] } : null;
     const cambio = JSON.stringify(nueva) !== JSON.stringify(sesion);
@@ -76,6 +77,8 @@
 
     const btn = $('btnUsuario');
     btn.hidden = !sesion;
+    $('btnAvisos').hidden = !sesion;
+    if (!sesion) { $('panelAvisos').hidden = true; avisos = { noLeidos: 0, lista: [] }; }
     if (sesion) { btn.textContent = '👤 ' + sesion.nombre.split(' ')[0]; btn.title = sesion.nombre + T(' — ver sesión / salir', ' — session / sign out'); }
 
     $('saludo').textContent = sesion ? T('Hola, ', 'Hello, ') + sesion.nombre : T('Bienvenido a REDMET', 'Welcome to REDMET');
@@ -157,6 +160,52 @@
     const act = $('menu').querySelector('a.activa');
     if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
+
+  // ---------------------------------------------------------------- campana 🔔
+  // Los avisos los lee la pestaña Ingresar (Google) y los envía aquí; esta página nunca ve el token.
+  let avisos = { noLeidos: 0, lista: [] };
+  function enviarPortal(msg, win, nivel) {
+    win = win || (vistas.ingresar && vistas.ingresar.iframe.contentWindow);
+    if (!win || (nivel || 0) > 4) return;
+    try { win.postMessage(msg, '*'); } catch (e) {}
+    let n = 0; try { n = win.frames.length; } catch (e) {}
+    for (let i = 0; i < n; i++) { try { enviarPortal(msg, win.frames[i], (nivel || 0) + 1); } catch (e) {} }
+  }
+  function pintarAvisos(d) {
+    avisos = { noLeidos: Number(d.noLeidos) || 0, lista: Array.isArray(d.lista) ? d.lista : [] };
+    const num = $('avNum');
+    num.hidden = !avisos.noLeidos;
+    num.textContent = avisos.noLeidos > 99 ? '99+' : String(avisos.noLeidos);
+    $('btnAvisos').title = T('Avisos', 'Notifications') + (avisos.noLeidos ? ' (' + avisos.noLeidos + ')' : '');
+    $('paTit').textContent = T('Avisos', 'Notifications');
+    $('paTodos').textContent = T('Marcar todos como leídos', 'Mark all as read');
+    $('paTodos').hidden = !avisos.noLeidos;
+    const l = $('paLista');
+    l.innerHTML = '';
+    if (!avisos.lista.length) { l.innerHTML = '<div class="pa-vacio"></div>'; l.firstChild.textContent = T('No tiene avisos.', 'No notifications.'); return; }
+    avisos.lista.forEach(function (a) {
+      const it = document.createElement('div');
+      it.className = 'pa-item' + (a.leido ? '' : ' nuevo');
+      it.innerHTML = '<div class="f"></div><div class="t"></div>';
+      it.querySelector('.f').textContent = a.fecha + (a.leido ? '' : T(' · nuevo', ' · new'));
+      it.querySelector('.t').textContent = String(a.texto || '').slice(0, 400);
+      it.onclick = function () {
+        if (!a.leido) enviarPortal({ redmet: 'avisos-leer', ids: [a.id] });
+        $('panelAvisos').hidden = true;
+        if (a.seccion && C.apps.some(x => x.id === a.seccion)) location.hash = '#' + a.seccion;
+      };
+      l.appendChild(it);
+    });
+  }
+  $('btnAvisos').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    const p = $('panelAvisos');
+    p.hidden = !p.hidden;
+    if (!p.hidden) enviarPortal({ redmet: 'avisos-pedir' });
+  });
+  $('paTodos').addEventListener('click', function (ev) { ev.stopPropagation(); enviarPortal({ redmet: 'avisos-leer', ids: 'todos' }); });
+  $('panelAvisos').addEventListener('click', ev => ev.stopPropagation());
+  document.addEventListener('click', () => { $('panelAvisos').hidden = true; });
 
   // ---------------------------------------------------------------- idioma (un solo botón para todo)
   // Cada sección de Google escucha este mensaje: traduce su contenido y oculta su propio botón.

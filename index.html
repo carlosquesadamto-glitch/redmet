@@ -22,10 +22,15 @@
       <span class="nombre">REDMET</span>
     </a>
     <nav id="menu" class="menu" aria-label="Secciones"></nav>
+    <button id="btnAvisos" class="campana" type="button" title="Avisos" hidden>🔔<span id="avNum" class="av-num" hidden></span></button>
     <button id="btnIdioma" class="usuario idioma" type="button" title="Traducir / Translate">🌐 English</button>
     <button id="btnUsuario" class="usuario" type="button" hidden></button>
   </header>
 
+  <div id="panelAvisos" class="panel-avisos" hidden>
+    <div class="pa-cab"><b id="paTit">Avisos</b><button type="button" id="paTodos" class="pa-link">Marcar todos como leídos</button></div>
+    <div id="paLista" class="pa-lista"></div>
+  </div>
   <main id="contenido">
     <!-- Página de inicio -->
     <section id="v-inicio" class="vista inicio">
