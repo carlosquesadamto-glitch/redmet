@@ -6,7 +6,8 @@
   --texto: #1f2933;
   --gris: #5f6b7a;
   --borde: #dfe5ec;
-  --fondo: #f4f7fb;
+  --fondo: #b4bcc6;        /* fondo general: "Gris piedra" */
+  --tarjeta: #e0e4e9;       /* tarjetas y paneles */
   --barra-alto: 58px;
 }
 * { box-sizing: border-box; }
@@ -52,11 +53,11 @@ body {
 main { flex: 1 1 auto; position: relative; min-height: 0; }
 .vista { position: absolute; inset: 0; }
 .vista.inicio { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.vista.app { background: #fff; }
+.vista.app { background: var(--fondo); }
 .vista.app iframe { width: 100%; height: 100%; border: 0; display: block; }
 .cargando {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
-  color: var(--gris); font-size: 14px; background: #fff; pointer-events: none; transition: opacity .3s;
+  color: var(--gris); font-size: 14px; background: var(--fondo); pointer-events: none; transition: opacity .3s;
 }
 .cargando.listo { opacity: 0; }
 .spin { width: 18px; height: 18px; border: 3px solid var(--borde); border-top-color: var(--azul); border-radius: 50%; animation: giro .8s linear infinite; }
@@ -74,13 +75,13 @@ main { flex: 1 1 auto; position: relative; min-height: 0; }
 .hero-in { position: relative; z-index: 1; }
 .hero h1 { margin: 0; font-size: clamp(44px, 9vw, 84px); letter-spacing: 4px; font-weight: 800; }
 .hero p { margin: 8px 0 0; font-size: clamp(16px, 2.4vw, 21px); opacity: .9; }
-.bienvenida { background: var(--azul); color: #fff; padding: 26px 20px; }
+.bienvenida { background: #1f6aa5; color: #fff; padding: 26px 20px; }
 .bienvenida h2 { margin: 0 0 8px; font-size: 24px; font-weight: 600; }
 .bienvenida p { margin: 0; line-height: 1.6; font-size: 15px; max-width: 900px; }
 .ancho { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; padding: 28px 0 10px; }
 .tarjeta {
-  background: #fff; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; cursor: pointer;
+  background: var(--tarjeta); border: 1px solid #a3acb8; border-radius: 14px; overflow: hidden; cursor: pointer;
   display: flex; flex-direction: column; text-decoration: none; color: inherit;
   box-shadow: 0 1px 3px rgba(16,40,80,.06); transition: transform .15s, box-shadow .15s;
 }
@@ -95,9 +96,9 @@ main { flex: 1 1 auto; position: relative; min-height: 0; }
 .tarjeta p { margin: 0; font-size: 14px; color: var(--gris); line-height: 1.5; }
 .tarjeta .acceso { margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--azul); }
 .tarjeta.bloqueada .acceso { color: #8a6d00; }
-.cert { text-align: center; color: var(--gris); padding: 18px 0 24px; font-size: 14px; }
+.cert { text-align: center; color: #3e4955; padding: 18px 0 24px; font-size: 14px; }
 .cert b { display: block; color: var(--navy); font-size: 15px; margin-bottom: 2px; }
-.pie { text-align: center; font-size: 12px; color: var(--gris); padding: 16px 20px 28px; border-top: 1px solid var(--borde); }
+.pie { text-align: center; font-size: 12px; color: #3e4955; padding: 16px 20px 28px; border-top: 1px solid #c9d1db; }
 
 /* ---------- Teléfono ---------- */
 @media (max-width: 760px) {
@@ -127,12 +128,12 @@ main { flex: 1 1 auto; position: relative; min-height: 0; }
 .av-num { position: absolute; top: -2px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e53935; color: #fff;
   font: 700 11px/18px "Segoe UI", Roboto, Arial, sans-serif; text-align: center; }
 .panel-avisos { position: fixed; top: calc(var(--barra-alto) + env(safe-area-inset-top) + 6px); right: 12px; width: min(380px, calc(100vw - 24px)); max-height: 70vh;
-  overflow-y: auto; background: #fff; border: 1px solid var(--borde); border-radius: 12px; box-shadow: 0 12px 32px rgba(16,40,80,.22); z-index: 20; }
-.pa-cab { position: sticky; top: 0; background: #fff; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--borde); color: var(--navy); }
+  overflow-y: auto; background: var(--tarjeta); border: 1px solid #a3acb8; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,40,80,.22); z-index: 20; }
+.pa-cab { position: sticky; top: 0; background: var(--tarjeta); display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--borde); color: var(--navy); }
 .pa-link { background: none; border: 0; color: var(--azul); font: 600 12px inherit; font-family: inherit; cursor: pointer; }
 .pa-item { padding: 10px 14px; border-bottom: 1px solid #eef1f4; cursor: pointer; font-size: 13px; color: #445; white-space: pre-line; }
-.pa-item:hover { background: var(--fondo); }
-.pa-item.nuevo { color: #102a43; font-weight: 600; background: #f5fbff; }
+.pa-item:hover { background: #d3d9e0; }
+.pa-item.nuevo { color: #102a43; font-weight: 600; background: #d6e3f0; }
 .pa-item .f { font-size: 11px; color: #8a97a6; font-weight: 400; margin-bottom: 2px; }
 .pa-vacio { padding: 24px 14px; text-align: center; color: var(--gris); font-size: 13px; }
 @media (max-width: 760px) { .campana { margin-left: auto; } .idioma { margin-left: 0; } .panel-avisos { top: calc(var(--barra-alto) + 48px + env(safe-area-inset-top)); } }
