@@ -49,8 +49,10 @@
     try { host = new URL(e.origin).hostname; } catch (x) { return; }
     if (!/\.googleusercontent\.com$/.test(host)) return;
     const d = e.data || {};
-    if (d.redmet === 'idioma-pedir') {   // una sección recién abierta pregunta el idioma
+    if (d.redmet === 'idioma-pedir') {   // una sección recién abierta pregunta el idioma (= ya se dibujó)
       try { e.source.postMessage(mensajeIdioma(), '*'); } catch (x) {}
+      const id = vistaDe(e.source);
+      if (id && vistas[id]) { vistas[id].lista = true; if (vistas[id].cargado) setTimeout(() => quitarCargando(id), 350); }
       return;
     }
     if (d.redmet === 'avisos') { pintarAvisos(d); return; }
@@ -195,12 +197,33 @@
     f.setAttribute('allow', 'camera; microphone; clipboard-read; clipboard-write; fullscreen; geolocation');
     f.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
     f.addEventListener('load', () => {
-      const c = sec.querySelector('.cargando'); if (c) c.classList.add('listo');
       [0, 1500, 4000, 8000].forEach(ms => setTimeout(() => enviarIdioma(f.contentWindow), ms));
+      const v = vistas[id]; if (v) { v.cargado = true; if (v.lista) setTimeout(() => quitarCargando(id), 350); }
+      setTimeout(() => quitarCargando(id), 6000);   // respaldo, por si la sección no avisa que ya se dibujó
     });
     sec.insertBefore(f, sec.firstChild);
     vistas[id] = { seccion: sec, iframe: f };
     return vistas[id];
+  }
+
+  // La pantalla "Cargando…" se quita cuando la sección ya está dibujada (así no se ve el fondo blanco de Google)
+  function quitarCargando(id) {
+    const v = vistas[id]; if (!v) return;
+    const c = v.seccion.querySelector('.cargando'); if (c) c.classList.add('listo');
+  }
+  function vistaDe(win) {
+    const ids = Object.keys(vistas);
+    for (let i = 0; i < ids.length; i++) {
+      let w = win;
+      try {
+        for (let n = 0; n < 6 && w; n++) {
+          if (w === vistas[ids[i]].iframe.contentWindow) return ids[i];
+          if (w === w.parent) break;
+          w = w.parent;
+        }
+      } catch (e) {}
+    }
+    return '';
   }
 
   function vistaActual() {

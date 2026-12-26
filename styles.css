@@ -13,7 +13,7 @@
   --barra-alto: 60px;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; background: var(--fondo); overscroll-behavior: none; }
 body {
   font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
   color: var(--texto); background: var(--fondo);
@@ -55,14 +55,17 @@ body {
 /* ---------- Contenido ---------- */
 main { flex: 1 1 auto; position: relative; min-height: 0; }
 .vista { position: absolute; inset: 0; }
-.vista.inicio { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.vista.inicio { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; background: var(--fondo); }
 .vista.app { background: var(--fondo); }
+/* Las secciones ya abiertas se ocultan sin quitarlas de pantalla: al volver no se redibujan (evita el destello blanco) */
+.vista.app[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
 .vista.app iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--fondo); color-scheme: dark; }
 .cargando {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
   color: var(--texto-2); font-size: 14px; background: var(--fondo); pointer-events: none; transition: opacity .3s;
 }
-.cargando.listo { opacity: 0; }
+.cargando { z-index: 2; pointer-events: auto; }
+.cargando.listo { opacity: 0; pointer-events: none; }
 .spin { width: 18px; height: 18px; border: 3px solid var(--tarjeta-2); border-top-color: var(--naranja); border-radius: 50%; animation: giro .8s linear infinite; }
 @keyframes giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .tarjeta { transition: none; } }
