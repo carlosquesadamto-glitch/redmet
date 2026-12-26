@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>REDMET · Orotex</title>
   <meta name="description" content="REDMET — Producción y Mantenimiento · Orotex">
-  <meta name="theme-color" content="#12305a">
+  <meta name="theme-color" content="#0a1422">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="REDMET">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -22,8 +25,9 @@
       <span class="nombre">REDMET</span>
     </a>
     <nav id="menu" class="menu" aria-label="Secciones"></nav>
-    <button id="btnAvisos" class="campana" type="button" title="Avisos" hidden>🔔<span id="avNum" class="av-num" hidden></span></button>
-    <button id="btnIdioma" class="usuario idioma" type="button" title="Traducir / Translate">🌐 English</button>
+    <button id="btnAvisos" class="campana" type="button" title="Avisos" aria-label="Avisos" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="avNum" class="av-num" hidden></span></button>
+    <button id="btnIdioma" class="usuario idioma" type="button" title="Traducir / Translate">English</button>
     <button id="btnUsuario" class="usuario" type="button" hidden></button>
   </header>
 
@@ -35,19 +39,17 @@
     <!-- Página de inicio -->
     <section id="v-inicio" class="vista inicio">
       <div class="hero">
-        <div class="hero-in">
-          <h1>REDMET</h1>
-          <p id="subtitulo">Producción y Mantenimiento</p>
-        </div>
-      </div>
-      <div class="bienvenida">
-        <div class="ancho">
-          <h2 id="saludo">Bienvenido a REDMET</h2>
-          <p id="textoBienvenida">Desde esta página usted puede crear y consultar solicitudes de mantenimiento, dar seguimiento a los trabajos y acceder a las fichas de proceso. Toque una tarjeta o use la barra superior para navegar.</p>
+        <img class="hero-foto" src="img/portada.jpg" alt="" onerror="this.remove()">
+        <div class="hero-velo"></div>
+        <div class="ancho hero-in">
+          <div class="hero-eti" id="subtitulo">Producción y Mantenimiento</div>
+          <h1 id="saludo">Todo el trabajo de la planta, en un solo lugar</h1>
+          <p id="textoBienvenida">Solicitudes, mantenimiento, fichas de proceso, inventarios, laboratorio y planilla.</p>
         </div>
       </div>
       <div class="ancho">
-        <div id="tarjetas" class="tarjetas"></div>
+        <div id="tarjetas" class="grupos"></div>
+        <p id="notaAcceso" class="nota-acceso"></p>
         <div class="cert"><b id="tituloCert">Certificaciones</b><span id="certificaciones"></span></div>
       </div>
       <footer class="pie" id="pie"></footer>

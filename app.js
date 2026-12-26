@@ -8,11 +8,27 @@
   const C = window.REDMET_CONFIG;
   const $ = id => document.getElementById(id);
   const CLAVE_CACHE = 'redmet_portal_menu';   // solo nombre y secciones, para dibujar el menú al abrir
-  const CLAVE_IDIOMA = 'redmet_portal_idioma'; // 'es' | 'en' (elección del botón 🌐)
+  const CLAVE_IDIOMA = 'redmet_portal_idioma'; // 'es' | 'en' (elección del botón de idioma)
   let idioma = (function () { try { return localStorage.getItem(CLAVE_IDIOMA) || 'es'; } catch (e) { return 'es'; } })();
   const ingles = () => idioma === 'en';
   const T = (es, en) => ingles() ? en : es;
   const campo = (obj, k) => (ingles() && obj[k + '_en']) || obj[k];
+
+  // Íconos de línea (mismo dibujo en todos los teléfonos y computadoras)
+  const SVG = {
+    inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+    ingresar: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
+    solicitudes: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    gestion: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    autonomo: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    fichas: '<path d="M2 20h20"/><path d="M4 20V9l5 3V9l5 3V5h4l1 15"/>',
+    inventarios: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+    laboratorio: '<path d="M9 3h6M10 3v6L4.5 19A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-2L14 9V3"/><path d="M7 15h10"/>',
+    planilla: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    candado: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+  };
+  const icono = (id, tam) => '<svg width="' + (tam || 18) + '" height="' + (tam || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SVG[id] || SVG.gestion) + '</svg>';
 
   let sesion = leerCache();       // { nombre, apps: [...] } o null
   let sesionConfirmada = false;   // true cuando la pestaña Ingresar ya respondió
@@ -61,56 +77,99 @@
   });
 
   // ---------------------------------------------------------------- menú e inicio
+  function tarjetaApp(app) {
+    const acceso = tieneAcceso(app);
+    const t = document.createElement('a');
+    t.className = 'tarjeta' + (acceso ? '' : ' bloqueada');
+    t.href = '#' + (acceso ? app.id : 'ingresar');
+    t.innerHTML = '<div class="foto"><span class="foto-ico"></span></div><div class="cuerpo"><h3><span class="candado"></span><span class="tit"></span></h3><p></p></div>';
+    t.querySelector('.foto-ico').innerHTML = icono(app.id, 40);
+    if (app.foto) {
+      const img = new Image();
+      img.alt = ''; img.loading = 'lazy';
+      img.onerror = () => img.remove();   // si no hay foto, queda el ícono
+      img.onload = () => t.classList.add('con-foto');
+      img.src = app.foto;
+      t.querySelector('.foto').appendChild(img);
+    }
+    if (!acceso) t.querySelector('.candado').innerHTML = icono('candado', 14);
+    t.querySelector('.tit').textContent = campo(app, 'nombre');
+    t.querySelector('p').textContent = campo(app, 'descripcion');
+    t.title = acceso ? T('Abrir', 'Open') : T('Requiere ingresar con su usuario', 'Sign-in required');
+    return t;
+  }
+
   function dibujar() {
     const menu = $('menu');
     menu.innerHTML = '';
-    const enlace = (id, icono, texto) => {
+    const enlace = (id, ico, texto, clase) => {
       const a = document.createElement('a');
       a.href = '#' + id; a.dataset.id = id;
+      if (clase) a.className = clase;
       a.innerHTML = '<span class="ico"></span><span></span>';
-      a.children[0].textContent = icono; a.children[1].textContent = texto;
+      a.children[0].innerHTML = icono(ico, 16); a.children[1].textContent = texto;
       menu.appendChild(a);
     };
-    enlace('inicio', '🏠', T('Inicio', 'Home'));
-    C.apps.filter(tieneAcceso).forEach(a => enlace(a.id, a.icono, campo(a, 'corto')));
-    if (!sesion) enlace('ingresar', '🔐', T('Ingresar', 'Sign in'));
+    enlace('inicio', 'inicio', T('Inicio', 'Home'));
+    C.apps.filter(tieneAcceso).forEach(a => enlace(a.id, a.id, campo(a, 'corto')));
+    if (!sesion) enlace('ingresar', 'ingresar', T('Ingresar', 'Sign in'), 'cta');
 
     const btn = $('btnUsuario');
     btn.hidden = !sesion;
     $('btnAvisos').hidden = !sesion;
     if (!sesion) { $('panelAvisos').hidden = true; avisos = { noLeidos: 0, lista: [] }; }
-    if (sesion) { btn.textContent = '👤 ' + sesion.nombre.split(' ')[0]; btn.title = sesion.nombre + T(' — ver sesión / salir', ' — session / sign out'); }
+    if (sesion) {
+      const partes = sesion.nombre.trim().split(/\s+/);
+      btn.textContent = partes[0];
+      btn.dataset.ini = (partes[0][0] + (partes[1] ? partes[1][0] : '')).toUpperCase();
+      btn.title = sesion.nombre + T(' — ver sesión / salir', ' — session / sign out');
+    }
 
-    $('saludo').textContent = sesion ? T('Hola, ', 'Hello, ') + sesion.nombre : T('Bienvenido a REDMET', 'Welcome to REDMET');
-    $('textoBienvenida').textContent = T('Desde esta página usted puede crear y consultar solicitudes de mantenimiento, dar seguimiento a los trabajos y acceder a las fichas de proceso. Toque una tarjeta o use la barra superior para navegar.',
-      'From this page you can create and track maintenance requests, follow up on work orders and access the process sheets. Tap a card or use the top bar to navigate.');
+    document.querySelector('.hero').classList.toggle('corta', !!sesion);
     $('subtitulo').textContent = campo(C, 'subtitulo');
+    $('saludo').textContent = sesion ? T('Hola, ', 'Hello, ') + sesion.nombre.split(' ')[0] : campo(C, 'titulo');
+    $('textoBienvenida').textContent = sesion ? T('Elija una sección para empezar.', 'Choose a section to start.') : campo(C, 'texto');
     $('pie').textContent = campo(C, 'pie');
     $('tituloCert').textContent = T('Certificaciones', 'Certifications');
-    $('btnIdioma').textContent = ingles() ? '🌐 Español' : '🌐 English';
+    $('btnIdioma').textContent = ingles() ? 'Español' : 'English';
     document.documentElement.lang = idioma;
+
     const cont = $('tarjetas');
     cont.innerHTML = '';
-    C.apps.forEach(function (app) {
-      const acceso = tieneAcceso(app);
-      if (sesion && !acceso) return;   // con sesión: solo las secciones permitidas
-      const t = document.createElement('a');
-      t.className = 'tarjeta' + (acceso ? '' : ' bloqueada');
-      t.href = '#' + (acceso ? app.id : 'ingresar');
-      t.innerHTML = '<div class="foto"></div><div class="cuerpo"><h3></h3><p></p><div class="acceso"></div></div>';
-      t.querySelector('.foto').textContent = app.icono;
-      if (app.foto) {
-        const img = new Image();
-        img.alt = ''; img.loading = 'lazy';
-        img.onerror = () => img.remove();   // si no hay foto, queda el ícono
-        img.src = app.foto;
-        t.querySelector('.foto').appendChild(img);
+    let hayBloqueadas = false;
+    const grupos = (C.grupos && C.grupos.length) ? C.grupos : [{ id: '', nombre: '' }];
+    grupos.forEach(function (g) {
+      const apps = C.apps.filter(a => (!C.grupos || !C.grupos.length || a.grupo === g.id) && (!sesion || tieneAcceso(a)));
+      if (!apps.length) return;
+      const sec = document.createElement('section');
+      sec.className = 'grupo';
+      if (g.nombre) {
+        const h = document.createElement('h2');
+        h.textContent = campo(g, 'nombre');
+        if (g.color) h.style.color = g.color;
+        sec.appendChild(h);
       }
-      t.querySelector('h3').textContent = (acceso ? '' : '🔒 ') + campo(app, 'nombre');
-      t.querySelector('p').textContent = campo(app, 'descripcion');
-      t.querySelector('.acceso').textContent = acceso ? T('Abrir →', 'Open →') : T('Requiere ingresar con su usuario', 'Sign-in required');
-      cont.appendChild(t);
+      const grid = document.createElement('div');
+      grid.className = 'tarjetas';
+      apps.forEach(a => { if (!tieneAcceso(a)) hayBloqueadas = true; grid.appendChild(tarjetaApp(a)); });
+      // Acceso rápido para reportar una falla (en el grupo de Solicitudes)
+      const sol = apps.find(a => a.id === 'solicitudes');
+      if (sol) {
+        const r = document.createElement('a');
+        r.className = 'tarjeta rapida'; r.href = '#solicitudes';
+        r.innerHTML = '<b></b><span></span><em></em>';
+        r.querySelector('b').textContent = T('¿Algo se dañó?', 'Something broken?');
+        r.querySelector('span').textContent = T('Cualquier persona puede reportar una falla sin ingresar.', 'Anyone can report a fault without signing in.');
+        r.querySelector('em').innerHTML = T('Nueva solicitud ', 'New request ') + icono('flecha', 14);
+        grid.appendChild(r);
+      }
+      sec.appendChild(grid);
+      cont.appendChild(sec);
     });
+    const nota = $('notaAcceso');
+    nota.hidden = !hayBloqueadas;
+    nota.innerHTML = icono('candado', 14) + '<span></span>';
+    nota.lastChild.textContent = T('Requiere ingresar con su usuario.', 'Sign-in required.');
     marcarActiva();
   }
 
@@ -161,7 +220,7 @@
     if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
-  // ---------------------------------------------------------------- campana 🔔
+  // ---------------------------------------------------------------- campana de avisos
   // Los avisos los lee la pestaña Ingresar (Google) y los envía aquí; esta página nunca ve el token.
   let avisos = { noLeidos: 0, lista: [] };
   function enviarPortal(msg, win, nivel) {
@@ -226,9 +285,7 @@
   $('btnIdioma').addEventListener('click', () => cambiarIdioma(ingles() ? 'es' : 'en'));
 
   // ---------------------------------------------------------------- inicio
-  $('subtitulo').textContent = C.subtitulo;
   $('certificaciones').textContent = C.certificaciones;
-  $('pie').textContent = C.pie;
   $('btnUsuario').addEventListener('click', () => { location.hash = '#ingresar'; });
   window.addEventListener('hashchange', () => mostrar(vistaActual()));
 
