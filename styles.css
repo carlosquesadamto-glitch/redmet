@@ -56,14 +56,14 @@ body {
 main { flex: 1 1 auto; position: relative; min-height: 0; }
 .vista { position: absolute; inset: 0; }
 .vista.inicio { overflow-y: auto; -webkit-overflow-scrolling: touch; }
-.vista.app { background: #f3f6fa; }
-.vista.app iframe { width: 100%; height: 100%; border: 0; display: block; }
+.vista.app { background: var(--fondo); }
+.vista.app iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--fondo); color-scheme: dark; }
 .cargando {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
-  color: #5f6b7a; font-size: 14px; background: #f3f6fa; pointer-events: none; transition: opacity .3s;
+  color: var(--texto-2); font-size: 14px; background: var(--fondo); pointer-events: none; transition: opacity .3s;
 }
 .cargando.listo { opacity: 0; }
-.spin { width: 18px; height: 18px; border: 3px solid #dfe5ec; border-top-color: #0b4f9c; border-radius: 50%; animation: giro .8s linear infinite; }
+.spin { width: 18px; height: 18px; border: 3px solid var(--tarjeta-2); border-top-color: var(--naranja); border-radius: 50%; animation: giro .8s linear infinite; }
 @keyframes giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } .tarjeta { transition: none; } }
 
