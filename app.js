@@ -74,6 +74,8 @@
       const actual = vistaActual();
       if (actual !== 'inicio' && actual !== 'ingresar') mostrar(actual);
     }
+    // Recién ingresó con usuario y clave en la pestaña Ingresar: pasa directo a la página de inicio
+    if (d.ingreso && nueva && vistaActual() === 'ingresar') location.hash = '#inicio';
   });
 
   // ---------------------------------------------------------------- menú e inicio
