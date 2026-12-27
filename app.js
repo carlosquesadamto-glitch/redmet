@@ -1,7 +1,8 @@
 /* REDMET — portal estático (GitHub Pages).
  * Muestra las aplicaciones de Google Apps Script en pantalla completa y, según la sesión
  * iniciada en la pestaña "Ingresar", solo las secciones a las que la persona tiene acceso.
- * La sesión (token) nunca pasa por esta página: la guardan las propias apps de Google.
+ * La sesión (token) la guardan las propias apps de Google. Esta página guarda además una copia
+ * para devolvérsela cuando el iPhone/iPad borra los datos de las apps (app de la pantalla de inicio cerrada).
  */
 (function () {
   'use strict';
@@ -33,6 +34,15 @@
   let sesion = leerCache();       // { nombre, apps: [...] } o null
   let sesionConfirmada = false;   // true cuando la pestaña Ingresar ya respondió
   const vistas = {};              // id → { seccion, iframe }
+  const CLAVE_SESION = 'redmet_sesion_copia';
+  const leerCopia = () => { try { return JSON.parse(localStorage.getItem(CLAVE_SESION) || sessionStorage.getItem(CLAVE_SESION) || 'null'); } catch (e) { return null; } };
+  function guardarCopia(token, recordar) {
+    try {
+      localStorage.removeItem(CLAVE_SESION); sessionStorage.removeItem(CLAVE_SESION);
+      if (token) (recordar ? localStorage : sessionStorage).setItem(CLAVE_SESION, JSON.stringify({ token: String(token), recordar: !!recordar }));
+    } catch (e) {}
+  }
+  let rehidratando = 0;           // hasta esta hora se ignora un "sin sesión" de Ingresar mientras recupera la sesión
 
   // ---------------------------------------------------------------- sesión
   function leerCache() {
@@ -49,14 +59,37 @@
     try { host = new URL(e.origin).hostname; } catch (x) { return; }
     if (!/\.googleusercontent\.com$/.test(host)) return;
     const d = e.data || {};
+    // Copia de la sesión (iPhone: al cerrar la app de la pantalla de inicio se borran los datos de las secciones)
+    if (d.redmet === 'sesion-guardar') { if (vistaDe(e.source)) guardarCopia(d.token, d.recordar); return; }
+    if (d.redmet === 'sesion-pedir') {
+      const id = vistaDe(e.source), c = leerCopia();
+      if (id && c && c.token) {
+        vistas[id].rehidrata = true;
+        if (id === 'ingresar') rehidratando = Date.now() + 10000;
+        try { e.source.postMessage({ redmet: 'sesion-copia', token: c.token, recordar: c.recordar }, e.origin); } catch (x) {}
+      }
+      return;
+    }
+    if (d.redmet === 'sesion-recargar') {
+      const id = vistaDe(e.source), v = id && vistas[id];
+      if (v) {
+        v.cargado = false; v.lista = false; v.rehidrata = false;
+        const c = v.seccion.querySelector('.cargando'); if (c) c.classList.remove('listo');
+        v.iframe.src = v.iframe.src;
+      }
+      return;
+    }
     if (d.redmet === 'idioma-pedir') {   // una sección recién abierta pregunta el idioma (= ya se dibujó)
       try { e.source.postMessage(mensajeIdioma(), '*'); } catch (x) {}
       const id = vistaDe(e.source);
+      if (id && vistas[id] && vistas[id].rehidrata) return;   // se va a recargar con la sesión recuperada
       if (id && vistas[id]) { vistas[id].lista = true; if (vistas[id].cargado) setTimeout(() => quitarCargando(id), 350); }
       return;
     }
     if (d.redmet === 'avisos') { pintarAvisos(d); return; }
     if (d.redmet !== 'portal-sesion') return;
+    if (!d.nombre && Date.now() < rehidratando) return;   // Ingresar todavía no recupera la sesión guardada
+    if (d.nombre) rehidratando = 0;
     const nueva = d.nombre ? { nombre: String(d.nombre), apps: Array.isArray(d.apps) ? d.apps.map(String) : [] } : null;
     const cambio = JSON.stringify(nueva) !== JSON.stringify(sesion);
     sesion = nueva;
