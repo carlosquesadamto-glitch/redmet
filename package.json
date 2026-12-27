@@ -1,0 +1,27 @@
+{
+  "name": "redmet",
+  "productName": "REDMET",
+  "version": "1.0.0",
+  "description": "REDMET · Orotex — Producción y Mantenimiento",
+  "main": "main.js",
+  "author": { "name": "Orotex", "email": "redmet@orotex.cr" },
+  "homepage": "https://carlosquesadamto-glitch.github.io/redmet/",
+  "license": "UNLICENSED",
+  "scripts": { "dist": "electron-builder --linux AppImage deb --x64 --publish never" },
+  "build": {
+    "appId": "com.orotex.redmet",
+    "productName": "REDMET",
+    "artifactName": "REDMET-${version}-${arch}.${ext}",
+    "files": ["main.js", "icon.png"],
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Office",
+      "icon": "icon.png",
+      "synopsis": "Portal REDMET · Orotex",
+      "maintainer": "Orotex <redmet@orotex.cr>",
+      "executableName": "redmet",
+      "desktop": { "Name": "REDMET", "Comment": "Portal REDMET · Orotex", "StartupWMClass": "REDMET" }
+    }
+  },
+  "devDependencies": { "electron": "^33.2.0", "electron-builder": "^25.1.8" }
+}

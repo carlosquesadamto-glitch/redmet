@@ -1,0 +1,24 @@
+name: App Linux
+on:
+  push:
+    branches: [linux]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Compilar
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+          ls -la dist
+      - name: Publicar en Releases
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete linux-build -y --cleanup-tag || true
+          gh release create linux-build dist/*.AppImage dist/*.deb --title "REDMET Linux (compilación ${{ github.run_number }})" --notes "App de escritorio REDMET para Linux." --target linux --prerelease
