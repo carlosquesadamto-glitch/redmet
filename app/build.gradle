@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.orotex.redmet'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.orotex.redmet'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('VERSION_CODE') ? System.getenv('VERSION_CODE').toInteger() : 1)
+        versionName '1.0.' + (System.getenv('VERSION_CODE') ?: '1')
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
