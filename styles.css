@@ -154,3 +154,11 @@ main { flex: 1 1 auto; position: relative; min-height: 0; }
   #btnUsuario::before { content: attr(data-ini); font-size: 13px; font-weight: 800; color: var(--barra); }
   .idioma { font-size: 11px; padding: 5px 9px; }
 }
+
+/* Hoja para compartir archivos generados en las secciones */
+.hoja-comp { position: fixed; inset: 0; background: rgba(5, 12, 24, .55); display: flex; align-items: flex-end; justify-content: center; z-index: 9999; }
+.hc-caja { background: #fff; color: #1B2B40; width: min(520px, 100%); border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
+.hc-caja b { display: block; margin-bottom: 12px; word-break: break-word; }
+.hc-bot { display: flex; gap: 8px; flex-wrap: wrap; }
+.hc-bot button { flex: 1; min-width: 110px; padding: 12px; border-radius: 10px; border: 1px solid #C9DBF0; background: #F4F8FD; color: #0B4F9C; font: inherit; font-weight: 700; }
+.hc-bot .hc-p { background: #0B4F9C; color: #fff; border-color: #0B4F9C; }

@@ -53,6 +53,40 @@
   }
   const tieneAcceso = app => app.publica || !!(sesion && sesion.apps.indexOf(app.id) >= 0);
 
+  // ---------- Compartir un PDF u otro archivo generado en una sección (menú "Compartir" del celular) ----------
+  // Las secciones corren dentro de marcos de Google que no pueden abrir el menú de compartir; se lo piden al portal.
+  function archivoDe(d) {
+    const bin = atob(String(d.base64 || '')), arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new File([arr], String(d.nombre || 'REDMET.pdf').replace(/[\\/:*?"<>|]/g, '_'), { type: d.tipo || 'application/pdf' });
+  }
+  function bajarArchivo(f) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  function hojaCompartir(f) {
+    let h = document.getElementById('hojaCompartir');
+    if (h) h.remove();
+    h = document.createElement('div'); h.id = 'hojaCompartir'; h.className = 'hoja-comp';
+    h.innerHTML = '<div class="hc-caja"><b>📄 ' + f.name.replace(/</g, '&lt;') + '</b><div class="hc-bot">' +
+      '<button type="button" class="hc-p" id="hcComp">📤 Compartir</button><button type="button" id="hcBaj">⬇️ Descargar</button><button type="button" id="hcCer">Cerrar</button></div></div>';
+    document.body.appendChild(h);
+    const cerrar = () => h.remove();
+    h.querySelector('#hcComp').onclick = function () { navigator.share({ files: [f], title: f.name }).then(cerrar).catch(err => { if (err && err.name === 'AbortError') cerrar(); }); };
+    h.querySelector('#hcBaj').onclick = function () { bajarArchivo(f); cerrar(); };
+    h.querySelector('#hcCer').onclick = cerrar;
+    h.addEventListener('click', ev => { if (ev.target === h) cerrar(); });
+  }
+  function compartirArchivo(d, e) {
+    let f;
+    try { f = archivoDe(d); } catch (x) { return; }
+    try { e.source.postMessage({ redmet: 'compartir-ok', id: d.id }, e.origin); } catch (x) {}
+    const puede = navigator.canShare && navigator.canShare({ files: [f] });
+    if (!puede) { bajarArchivo(f); return; }   // computadora o navegador sin menú de compartir: se descarga
+    // Se intenta de una vez (el toque en la sección suele bastar); si el navegador pide un toque propio, se muestra la hoja
+    navigator.share({ files: [f], title: f.name }).catch(err => { if (!err || err.name !== 'AbortError') hojaCompartir(f); });
+  }
+
   // Mensaje de la pestaña Ingresar (Portal.html): quién ingresó y a qué secciones tiene acceso
   window.addEventListener('message', function (e) {
     let host = '';
@@ -87,6 +121,7 @@
       return;
     }
     if (d.redmet === 'avisos') { pintarAvisos(d); return; }
+    if (d.redmet === 'compartir') { compartirArchivo(d, e); return; }
     if (d.redmet !== 'portal-sesion') return;
     if (!d.nombre && Date.now() < rehidratando) return;   // Ingresar todavía no recupera la sesión guardada
     if (d.nombre) rehidratando = 0;
