@@ -228,17 +228,6 @@
       const grid = document.createElement('div');
       grid.className = 'tarjetas';
       apps.forEach(a => { if (!tieneAcceso(a)) hayBloqueadas = true; grid.appendChild(tarjetaApp(a)); });
-      // Acceso rápido para reportar una falla (en el grupo de Solicitudes)
-      const sol = apps.find(a => a.id === 'solicitudes');
-      if (sol) {
-        const r = document.createElement('a');
-        r.className = 'tarjeta rapida'; r.href = '#solicitudes';
-        r.innerHTML = '<b></b><span></span><em></em>';
-        r.querySelector('b').textContent = T('¿Algo se dañó?', 'Something broken?');
-        r.querySelector('span').textContent = T('Cualquier persona puede reportar una falla sin ingresar.', 'Anyone can report a fault without signing in.');
-        r.querySelector('em').innerHTML = T('Nueva solicitud ', 'New request ') + icono('flecha', 14);
-        grid.appendChild(r);
-      }
       sec.appendChild(grid);
       cont.appendChild(sec);
     });
