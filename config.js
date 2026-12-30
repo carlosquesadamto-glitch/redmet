@@ -34,8 +34,8 @@ window.REDMET_CONFIG = {
     {
       id: 'permisos', grupo: 'seguridad', nombre: 'Permisos de Trabajo', corto: 'Permisos', icono: '📝', todos: true,
       url: 'https://script.google.com/macros/s/AKfycbxF-Ab6k2uwdDmEQrXAlFbNm1ZJrH3kxbYI0zDUtvYD8RjLneGUfvmCBe1kgUBn8pBR/exec?page=permisos',
-      descripcion: 'ATS y permisos de trabajo seguro (R-HSE). Lo llena cualquier persona; lo aprueban Jefaturas y Admin.',
-      descripcion_en: 'Job safety analysis and work permits (R-HSE). Anyone can fill them in; managers and admins approve.',
+      descripcion: 'ATS, permisos de trabajo seguro (R-HSE) y Boleta de 5 puntos. Los llena cualquier persona; los aprueban Jefaturas y Admin.',
+      descripcion_en: 'Job safety analysis, work permits (R-HSE) and the 5-point safety card. Anyone can fill them in; managers and admins approve.',
       foto: 'img/apps/permisos.jpg'
     },
     {
