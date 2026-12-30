@@ -32,6 +32,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
 import androidx.webkit.JavaScriptReplyProxy;
 import androidx.webkit.WebMessageCompat;
 import androidx.webkit.WebViewCompat;
@@ -323,6 +324,7 @@ public class MainActivity extends Activity {
                 nombre = "REDMET_" + System.currentTimeMillis() + (ext != null ? "." + ext : "");
             }
             final String n = nombre.replaceAll("[\\\\/:*?\"<>|]", "_"), t = tipo;
+            if ("compartir".equals(o.optString("accion"))) { runOnUiThread(() -> compartir(datos, n, t)); return; }
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                     pendienteDatos = datos; pendienteNombre = n; pendienteTipo = t;
@@ -331,6 +333,25 @@ public class MainActivity extends Activity {
             });
         } catch (Exception e) {
             runOnUiThread(() -> Toast.makeText(this, "No se pudo descargar el archivo", Toast.LENGTH_SHORT).show());
+        }
+    }
+
+    // Menú nativo "Compartir" (WhatsApp, correo, Drive...) con el archivo generado en la página
+    void compartir(byte[] datos, String nombre, String tipo) {
+        try {
+            File dir = new File(getCacheDir(), "compartir");
+            dir.mkdirs();
+            File[] viejos = dir.listFiles();
+            if (viejos != null) for (File v : viejos) v.delete();
+            File f = new File(dir, nombre);
+            try (FileOutputStream os = new FileOutputStream(f)) { os.write(datos); }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".archivos", f);
+            Intent i = new Intent(Intent.ACTION_SEND).setType(tipo)
+                .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, nombre)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(i, "Compartir " + nombre));
+        } catch (Exception e) {
+            Toast.makeText(this, "No se pudo compartir el archivo", Toast.LENGTH_SHORT).show();
         }
     }
 
