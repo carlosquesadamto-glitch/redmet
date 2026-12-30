@@ -199,7 +199,10 @@
 
     document.querySelector('.hero').classList.toggle('corta', !!sesion);
     $('subtitulo').textContent = campo(C, 'subtitulo');
-    $('saludo').textContent = sesion ? T('Hola, ', 'Hello, ') + sesion.nombre.split(' ')[0] : campo(C, 'titulo');
+    const dia = new Date().getDay();
+    const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    const DIAS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    $('saludo').textContent = sesion ? T('Feliz ' + DIAS_ES[dia] + ', ', 'Happy ' + DIAS_EN[dia] + ', ') + sesion.nombre.split(' ')[0] : campo(C, 'titulo');
     $('textoBienvenida').textContent = sesion ? T('Elija una sección para empezar.', 'Choose a section to start.') : campo(C, 'texto');
     $('pie').textContent = campo(C, 'pie');
     $('tituloCert').textContent = T('Certificaciones', 'Certifications');
