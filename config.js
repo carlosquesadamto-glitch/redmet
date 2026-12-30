@@ -7,6 +7,7 @@
  *  id        → identificador (el mismo que usa la hoja "Usuarios Portal" para los permisos)
  *  grupo     → grupo de la página de inicio (ver "grupos" abajo)
  *  publica   → true = se muestra aunque la persona no haya ingresado
+ *  todos     → true = cualquier persona que haya ingresado tiene acceso (sin marcarlo en Usuarios Portal)
  *  foto      → (opcional) foto de la tarjeta en la página de inicio, dentro de la carpeta img/apps/
  *              Si la foto no existe, se muestra el ícono de la sección.
  *  La foto grande de arriba de la página de inicio es img/portada.jpg (opcional).
@@ -24,11 +25,19 @@ window.REDMET_CONFIG = {
 
   // Grupos de la página de inicio (en este orden)
   grupos: [
+    { id: 'seguridad', nombre: 'Seguridad y salud ocupacional', nombre_en: 'Health and safety', color: '#F26B5B' },
     { id: 'mantenimiento', nombre: 'Mantenimiento', nombre_en: 'Maintenance', color: '#F2A33A' },
     { id: 'produccion', nombre: 'Producción y personal', nombre_en: 'Production and staff', color: '#5FD4B4' }
   ],
 
   apps: [
+    {
+      id: 'permisos', grupo: 'seguridad', nombre: 'Permisos de Trabajo', corto: 'Permisos', icono: '📝', todos: true,
+      url: 'https://script.google.com/macros/s/AKfycbxF-Ab6k2uwdDmEQrXAlFbNm1ZJrH3kxbYI0zDUtvYD8RjLneGUfvmCBe1kgUBn8pBR/exec?page=permisos',
+      descripcion: 'ATS y permisos de trabajo seguro (R-HSE). Lo llena cualquier persona; lo aprueban Jefaturas y Admin.',
+      descripcion_en: 'Job safety analysis and work permits (R-HSE). Anyone can fill them in; managers and admins approve.',
+      foto: 'img/apps/permisos.jpg'
+    },
     {
       id: 'solicitudes', grupo: 'mantenimiento', nombre: 'Solicitudes de Mantenimiento', corto: 'Solicitudes', icono: '🛠️', publica: true,
       url: 'https://script.google.com/macros/s/AKfycbxn6T1Cigg3BeybuGfom0yGkGjaTH8Y695vX_HgA-al-hALfGLNIfS1OTM0UkecrWNa/exec',

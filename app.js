@@ -25,6 +25,7 @@
     fichas: '<path d="M2 20h20"/><path d="M4 20V9l5 3V9l5 3V5h4l1 15"/>',
     inventarios: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
     laboratorio: '<path d="M9 3h6M10 3v6L4.5 19A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-2L14 9V3"/><path d="M7 15h10"/>',
+    permisos: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>',
     planilla: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     candado: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>'
@@ -51,7 +52,7 @@
   function guardarCache(s) {
     try { if (s) localStorage.setItem(CLAVE_CACHE, JSON.stringify(s)); else localStorage.removeItem(CLAVE_CACHE); } catch (e) {}
   }
-  const tieneAcceso = app => app.publica || !!(sesion && sesion.apps.indexOf(app.id) >= 0);
+  const tieneAcceso = app => app.publica || !!(sesion && (app.todos || sesion.apps.indexOf(app.id) >= 0));
 
   // ---------- Compartir un PDF u otro archivo generado en una sección (menú "Compartir" del celular) ----------
   // Las secciones corren dentro de marcos de Google que no pueden abrir el menú de compartir; se lo piden al portal.
