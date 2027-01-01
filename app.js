@@ -203,8 +203,15 @@
     const dia = new Date().getDay();
     const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
     const DIAS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    $('saludo').textContent = sesion ? T('Feliz ' + DIAS_ES[dia] + ', ', 'Happy ' + DIAS_EN[dia] + ', ') + sesion.nombre.split(' ')[0] : campo(C, 'titulo');
-    $('textoBienvenida').textContent = sesion ? T('Elija una sección para empezar.', 'Choose a section to start.') : campo(C, 'texto');
+    // Año nuevo: del 31 de diciembre (desde las 6:00 p. m.) al 7 de enero; después vuelve solo al saludo del día
+    const ahora = new Date(), mes = ahora.getMonth(), dm = ahora.getDate();
+    const anoNuevo = (mes === 11 && dm === 31 && ahora.getHours() >= 18) || (mes === 0 && dm <= 7);
+    const anio = mes === 11 ? ahora.getFullYear() + 1 : ahora.getFullYear();
+    const nom = sesion ? sesion.nombre.split(' ')[0] : '';
+    $('saludo').textContent = sesion ? (anoNuevo ? T('¡Feliz Año ' + anio + ', ' + nom + '! 🎉', 'Happy New Year ' + anio + ', ' + nom + '! 🎉')
+      : T('Feliz ' + DIAS_ES[dia] + ', ', 'Happy ' + DIAS_EN[dia] + ', ') + nom) : campo(C, 'titulo');
+    $('textoBienvenida').textContent = sesion ? (anoNuevo ? T('Gracias por un ' + (anio - 1) + ' de trabajo seguro. Que el ' + anio + ' llegue con salud, logros y cero accidentes.',
+      'Thank you for a safe ' + (anio - 1) + '. May ' + anio + ' bring health, achievements and zero accidents.') : T('Elija una sección para empezar.', 'Choose a section to start.')) : campo(C, 'texto');
     $('pie').textContent = campo(C, 'pie');
     $('tituloCert').textContent = T('Certificaciones', 'Certifications');
     $('btnIdioma').textContent = ingles() ? 'Español' : 'English';
